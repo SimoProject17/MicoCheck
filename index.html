@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MitoCheck - Guida micologica interattiva</title>
+    <title>MicoCheck - Guida micologica interattiva</title>
     <meta name="theme-color" content="#2A3B28">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-192.png">
@@ -90,7 +90,7 @@
                             </svg>
                         </div>
                         <div>
-                            <h1 class="text-xl font-bold tracking-tight text-sage-900 leading-none">MitoCheck</h1>
+                            <h1 class="text-xl font-bold tracking-tight text-sage-900 leading-none">MicoCheck</h1>
                             <p class="text-xs text-stone-500 font-medium mt-0.5">Guida micologica interattiva</p>
                         </div>
                     </div>
@@ -143,7 +143,7 @@
                 </svg>
             </div>
             <div class="text-xs sm:text-sm text-amber-900 leading-relaxed">
-                <strong class="font-semibold">Avviso educativo fondamentale:</strong> MitoCheck ha scopo esclusivamente divulgativo e di consultazione. 
+                <strong class="font-semibold">Avviso educativo fondamentale:</strong> MicoCheck ha scopo esclusivamente divulgativo e di consultazione. 
                 <span class="underline decoration-amber-400/80 underline-offset-2 font-medium">Non consumare mai funghi selvatici</span> senza il controllo gratuito e certificato di un micologo esperto presso l'<strong>Ispettorato Micologico ASL</strong> della tua zona.
             </div>
         </div>
@@ -222,12 +222,17 @@
 
                     <div id="apiKeyDrawer" class="hidden pt-3 border-t border-stone-100 space-y-3">
                         <div class="flex flex-col sm:flex-row gap-2">
+                            <select id="geminiModelSelect" class="px-3 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-semibold text-stone-800 outline-none focus:border-emerald-500">
+                                <option value="gemini-3-flash-preview" selected>gemini-3-flash-preview</option>
+                                <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+                                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                            </select>
                             <input id="geminiApiKeyInput" type="password" autocomplete="off" placeholder="AIzaSy..." class="flex-1 px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-sm text-stone-800 outline-none focus:border-emerald-500 focus:bg-white">
                             <button type="button" onclick="toggleApiKeyVisibility()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700">Mostra</button>
                             <button type="button" onclick="saveApiKey()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-sage-800 hover:bg-sage-900 text-white">Salva</button>
                             <button type="button" onclick="clearApiKey()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">Rimuovi</button>
                         </div>
-                        <p class="text-[11px] text-stone-500 leading-relaxed">La chiave resta solo nel tuo browser (<code class="bg-stone-100 px-1 py-0.5 rounded">localStorage</code>) e viene usata unicamente per chiamare <code class="bg-stone-100 px-1 py-0.5 rounded">gemini-2.5-flash</code>.</p>
+                        <p class="text-[11px] text-stone-500 leading-relaxed">La chiave resta solo nel tuo browser (<code class="bg-stone-100 px-1 py-0.5 rounded">localStorage</code>) e viene usata unicamente per chiamare <code class="bg-stone-100 px-1 py-0.5 rounded">gemini-3-flash-preview</code>.</p>
                     </div>
                 </div>
 
@@ -350,7 +355,7 @@
     <footer class="bg-white border-t border-stone-200/80 py-8 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
             <div class="flex items-center gap-2">
-                <span class="font-bold text-sage-900">MitoCheck</span>
+                <span class="font-bold text-sage-900">MicoCheck</span>
                 <span>•</span>
                 <span>Guida micologica educativa e interattiva</span>
             </div>
@@ -477,9 +482,9 @@
     <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-sage-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-lg fade-in"></div>
 
     <script>
-        const API_KEY_STORAGE = 'mitocheck_gemini_api_key_v1';
-        const CUSTOM_PHOTOS_STORAGE = 'mitocheck_custom_photos_v1';
-        const CUSTOM_MUSHROOMS_STORAGE = 'mitocheck_custom_mushrooms_v1';
+        const API_KEY_STORAGE = 'micocheck_gemini_api_key_v1';
+        const CUSTOM_PHOTOS_STORAGE = 'micocheck_custom_photos_v1';
+        const CUSTOM_MUSHROOMS_STORAGE = 'micocheck_custom_mushrooms_v1';
 
         const baseMushrooms = [
             {
@@ -1306,7 +1311,8 @@
 
             try {
                 if (apiKey) {
-                    const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+                    const selectedModel = (document.getElementById('geminiModelSelect')?.value || 'gemini-3-flash-preview').trim();
+                    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(selectedModel)}:generateContent?key=` + encodeURIComponent(apiKey);
                     const prompt = `Sei un assistente micologico prudente ed educativo. Analizza la foto del fungo e restituisci ESCLUSIVAMENTE un oggetto JSON valido (nessun testo fuori dal JSON) con questa struttura esatta:
 {
   "nomeComune": "string",
@@ -1337,7 +1343,21 @@ Scrivi tutto in italiano.`;
                     });
                     if (!response.ok) {
                         const errText = await response.text().catch(() => '');
-                        throw new Error(`HTTP ${response.status}: controlla la chiave o la quota API. ${errText.slice(0, 120)}`);
+                        if (response.status === 404 && selectedModel !== 'gemini-2.5-flash-lite') {
+                            const fallbackEndpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=" + encodeURIComponent(apiKey);
+                            response = await fetch(fallbackEndpoint, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: uploadedMime, data: uploadedBase64 } }] }],
+                                    generationConfig: { responseMimeType: "application/json" }
+                                })
+                            });
+                        }
+                        if (!response.ok) {
+                            const retryErr = await response.text().catch(() => errText);
+                            throw new Error(`HTTP ${response.status}: controlla la chiave o la quota API. ${(retryErr || errText).slice(0, 140)}`);
+                        }
                     }
                     const data = await response.json();
                     const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
