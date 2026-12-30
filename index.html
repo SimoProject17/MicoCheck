@@ -254,7 +254,21 @@
                             <button type="button" onclick="saveApiKey()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-sage-800 hover:bg-sage-900 text-white">Salva</button>
                             <button type="button" onclick="clearApiKey()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">Rimuovi</button>
                         </div>
-                        <p class="text-[11px] text-stone-500 leading-relaxed">La chiave resta solo nel tuo browser (<code class="bg-stone-100 px-1 py-0.5 rounded">localStorage</code>) e viene usata unicamente per chiamare <code class="bg-stone-100 px-1 py-0.5 rounded">gemini-3-flash-preview</code>.</p>
+                        <p class="text-[11px] text-stone-500 leading-relaxed">La chiave resta solo nel tuo browser (<code class="bg-stone-100 px-1 py-0.5 rounded">localStorage</code>) e viene usata unicamente per chiamare Gemini.</p>
+                        <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-3.5 text-xs text-stone-700 space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <strong class="text-emerald-950">Come ottenere una chiave gratis in 1 minuto:</strong>
+                                <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-[11px] transition-colors">
+                                    Apri Google AI Studio ↗
+                                </a>
+                            </div>
+                            <ol class="list-decimal list-inside space-y-1 text-[11px] text-stone-700 leading-relaxed">
+                                <li>Accedi con il tuo account Google su <strong>Google AI Studio</strong>.</li>
+                                <li>Clicca su <strong>Get API key</strong> / <strong>Create API key</strong> e scegli o crea un progetto.</li>
+                                <li>Copia la chiave (inizia con <code class="bg-white px-1 py-0.5 rounded border border-emerald-200">AIzaSy...</code>), incollala qui sopra e premi <strong>Salva</strong>.</li>
+                            </ol>
+                            <p class="text-[10px] text-stone-500">Nota: non si "scarica" un file, si copia solo il codice. Se non hai chiave puoi comunque usare la Modalità Demo.</p>
+                        </div>
                     </div>
                 </div>
 
@@ -805,7 +819,7 @@
                 if (!input.value) input.value = key;
             } else {
                 dot.className = 'w-2.5 h-2.5 rounded-full bg-stone-400';
-                text.textContent = 'Modalità demo attiva (nessuna chiave salvata)';
+                text.textContent = 'Modalità demo attiva • Premi Configura API Key per la guida AI Studio';
             }
         }
         function toggleApiKeyDrawer() { document.getElementById('apiKeyDrawer').classList.toggle('hidden'); }
