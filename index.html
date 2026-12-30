@@ -96,10 +96,15 @@
                     </div>
 
                     <!-- Switch Tab Mobile -->
-                    <div class="flex md:hidden bg-stone-100 p-1 rounded-xl gap-0.5">
-                        <button id="tabBtnCatalogoMobile" onclick="switchTab('catalogo')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-sage-900 shadow-sm">Catalogo</button>
-                        <button id="tabBtnAiMobile" onclick="switchTab('ai')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-stone-600">AI Foto</button>
-                        <button id="tabBtnRegoleMobile" onclick="switchTab('regole')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-stone-600">Regole</button>
+                    <div class="flex md:hidden items-center gap-1.5">
+                        <button id="tabBtnAiMobile" onclick="switchTab('ai')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-emerald-700 text-white shadow-sm flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            Identifica AI
+                        </button>
+                        <div class="flex bg-stone-100 p-1 rounded-xl gap-0.5">
+                            <button id="tabBtnCatalogoMobile" onclick="switchTab('catalogo')" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-all bg-white text-sage-900 shadow-sm">Catalogo</button>
+                            <button id="tabBtnRegoleMobile" onclick="switchTab('regole')" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-all text-stone-600">Regole</button>
+                        </div>
                     </div>
                 </div>
 
@@ -121,13 +126,15 @@
                     </div>
 
                     <!-- Tab Desktop -->
-                    <nav class="hidden md:flex bg-stone-100 p-1 rounded-xl shrink-0">
-                        <button id="tabBtnCatalogo" onclick="switchTab('catalogo')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-sage-900 shadow-sm">Catalogo</button>
-                        <button id="tabBtnAi" onclick="switchTab('ai')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all text-stone-600 hover:text-stone-900 flex items-center gap-1.5">
-                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <nav class="hidden md:flex items-center gap-2 shrink-0">
+                        <button id="tabBtnAi" onclick="switchTab('ai')" class="px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                             Identifica AI
                         </button>
-                        <button id="tabBtnRegole" onclick="switchTab('regole')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all text-stone-600 hover:text-stone-900">Regole d'Oro</button>
+                        <div class="flex bg-stone-100 p-1 rounded-xl">
+                            <button id="tabBtnCatalogo" onclick="switchTab('catalogo')" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-sage-900 shadow-sm">Catalogo</button>
+                            <button id="tabBtnRegole" onclick="switchTab('regole')" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-stone-600 hover:text-stone-900">Regole d'Oro</button>
+                        </div>
                     </nav>
                 </div>
             </div>
@@ -154,6 +161,21 @@
 
         <!-- SEZIONE 1: CATALOGO -->
         <section id="sectionCatalogo" class="fade-in">
+            <div class="mb-6 bg-gradient-to-r from-sage-900 to-emerald-900 text-white rounded-3xl p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-[11px] uppercase tracking-wider font-bold text-emerald-300">Accesso Rapido</p>
+                        <h2 class="text-lg sm:text-xl font-bold leading-snug">Identifica un fungo con l'AI</h2>
+                        <p class="text-xs sm:text-sm text-emerald-100/90 mt-0.5">Scatta o carica una foto, ottieni la bozza e salvala o rimuovi specie dal catalogo.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="switchTab('ai')" class="px-5 py-3 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-sage-950 font-bold text-sm shadow-sm transition-colors shrink-0 flex items-center justify-center gap-2">
+                    Apri Identifica AI →
+                </button>
+            </div>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
                     <button data-filter="Tutti" class="filter-btn active px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-sage-800 text-white shadow-sm">
@@ -485,6 +507,7 @@
         const API_KEY_STORAGE = 'micocheck_gemini_api_key_v1';
         const CUSTOM_PHOTOS_STORAGE = 'micocheck_custom_photos_v1';
         const CUSTOM_MUSHROOMS_STORAGE = 'micocheck_custom_mushrooms_v1';
+        const HIDDEN_MUSHROOMS_STORAGE = 'micocheck_hidden_mushrooms_v1';
 
         const baseMushrooms = [
             {
@@ -715,6 +738,7 @@
         ];
 
         let customMushrooms = loadJSON(CUSTOM_MUSHROOMS_STORAGE, []);
+        let hiddenMushroomIds = loadJSON(HIDDEN_MUSHROOMS_STORAGE, []);
         let customPhotos = loadJSON(CUSTOM_PHOTOS_STORAGE, {});
         let currentFilter = 'Tutti';
         let currentSearch = '';
@@ -740,7 +764,8 @@
         }
 
         function getAllMushrooms() {
-            return [...customMushrooms, ...baseMushrooms];
+            const hiddenSet = new Set(hiddenMushroomIds.map(Number));
+            return [...customMushrooms, ...baseMushrooms].filter(m => !hiddenSet.has(Number(m.id)));
         }
 
         function getMushroomImage(m) {
@@ -827,7 +852,7 @@
                 return matchCat && matchSearch;
             });
 
-            countEl.textContent = `Visualizzazione di ${filtered.length} specie`;
+            countEl.innerHTML = `Visualizzazione di ${filtered.length} specie` + (hiddenMushroomIds.length ? ` <button type="button" onclick="restoreHiddenMushrooms()" class="ml-2 text-xs font-semibold text-emerald-700 underline hover:text-emerald-900">Ripristina ${hiddenMushroomIds.length} rimossi</button>` : '');
 
             if (filtered.length === 0) {
                 grid.innerHTML = '';
@@ -877,9 +902,12 @@
                                 <svg class="w-3.5 h-3.5 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                                 ${escapeHtml(m.stagione)}
                             </span>
-                            <span class="text-sage-800 font-semibold group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
-                                Scheda <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                            </span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="event.stopPropagation(); deleteMushroom(${m.id}, '${escapeHtml(m.nomeComune).replace(/'/g, "\'")}');" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors" title="Elimina dal catalogo">Elimina</button>
+                                <span class="text-sage-800 font-semibold group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
+                                    Scheda <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </article>`;
@@ -927,7 +955,7 @@
                                 <button type="button" onclick="document.getElementById('modalCam_${m.id}').click()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sage-800 hover:bg-sage-900 text-white transition-colors">📷 Scatta foto</button>
                                 <button type="button" onclick="document.getElementById('modalGal_${m.id}').click()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 transition-colors">🖼️ Cambia da galleria</button>
                                 ${hasCustom ? `<button type="button" onclick="removeCustomPhoto(${m.id})" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors">Ripristina</button>` : ''}
-                                ${m.isCustom ? `<button type="button" onclick="deleteCustomMushroom(${m.id})" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors">Elimina scheda</button>` : ''}
+                                <button type="button" onclick="deleteMushroom(${m.id}, '${escapeHtml(m.nomeComune).replace(/'/g, "\'")}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors">Elimina dal catalogo</button>
                             </div>
                             <div class="flex gap-2">
                                 <input id="modalUrl_${m.id}" type="url" placeholder="Oppure incolla nuovo URL foto (https://...)" class="flex-1 px-3 py-1.5 bg-stone-50 border border-stone-300 rounded-xl text-xs outline-none focus:border-emerald-500">
@@ -1078,16 +1106,33 @@
             showToast(`"${entry.nomeComune}" aggiunto al catalogo.`);
         }
 
-        function deleteCustomMushroom(id) {
-            if (!confirm('Vuoi eliminare definitivamente questa scheda aggiunta?')) return;
-            customMushrooms = customMushrooms.filter(m => m.id !== id);
-            delete customPhotos[id];
-            saveJSON(CUSTOM_MUSHROOMS_STORAGE, customMushrooms);
-            saveJSON(CUSTOM_PHOTOS_STORAGE, customPhotos);
+        function deleteMushroom(id, nome = 'questa specie') {
+            if (!confirm(`Vuoi eliminare "${nome}" dal catalogo?`)) return;
+            const numId = Number(id);
+            const wasCustom = customMushrooms.some(m => Number(m.id) === numId);
+            if (wasCustom) {
+                customMushrooms = customMushrooms.filter(m => Number(m.id) !== numId);
+                delete customPhotos[numId];
+                saveJSON(CUSTOM_MUSHROOMS_STORAGE, customMushrooms);
+                saveJSON(CUSTOM_PHOTOS_STORAGE, customPhotos);
+            } else {
+                if (!hiddenMushroomIds.includes(numId)) {
+                    hiddenMushroomIds.push(numId);
+                    saveJSON(HIDDEN_MUSHROOMS_STORAGE, hiddenMushroomIds);
+                }
+            }
             populateSpeciesSelect();
             renderGrid();
             closeModal();
-            showToast('Scheda eliminata.');
+            showToast(`"${nome}" rimosso dal catalogo.`);
+        }
+
+        function restoreHiddenMushrooms() {
+            hiddenMushroomIds = [];
+            saveJSON(HIDDEN_MUSHROOMS_STORAGE, hiddenMushroomIds);
+            populateSpeciesSelect();
+            renderGrid();
+            showToast('Specie predefinite ripristinate.');
         }
 
         function saveModalPhotoUrl(id) {
@@ -1141,6 +1186,11 @@
             Object.keys(btns).forEach(k => {
                 btns[k].forEach(b => {
                     if (!b) return;
+                    if (k === 'ai') {
+                        b.classList.toggle('ring-2', tab === 'ai');
+                        b.classList.toggle('ring-emerald-300', tab === 'ai');
+                        return;
+                    }
                     if (k === tab) { b.classList.add(...activeClass); b.classList.remove(...inactiveClass); }
                     else { b.classList.remove(...activeClass); b.classList.add(...inactiveClass); }
                 });
