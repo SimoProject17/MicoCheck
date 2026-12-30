@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MicoPratico - Guida micologica interattiva</title>
+    <meta name="theme-color" content="#2A3B28">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter per UI e Playfair Display per nomi scientifici -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        cream: '#F8F9F5',
+                        sage: {
+                            50: '#F2F5F0',
+                            100: '#E3EAE0',
+                            800: '#2A3B28',
+                            900: '#1D291C'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F8F9F5;
+            color: #1F2937;
+            -webkit-font-smoothing: antialiased;
+        }
+        .card-hover {
+            transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 32px -12px rgba(29, 41, 28, 0.12);
+        }
+        .modal-enter {
+            animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.96) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- Header -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                
+                <!-- Logo & Sottotitolo -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('catalogo')">
+                        <div class="w-10 h-10 rounded-xl bg-sage-800 text-white flex items-center justify-center shadow-sm">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3C7.5 3 4 6.5 4 11h16c0-4.5-3.5-8-8-8z" fill="currentColor" fill-opacity="0.2"/>
+                                <path d="M9 11v7a3 3 0 0 0 6 0v-7"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold tracking-tight text-sage-900 leading-none">MicoPratico</h1>
+                            <p class="text-xs text-stone-500 font-medium mt-0.5">Guida micologica interattiva</p>
+                        </div>
+                    </div>
+
+                    <!-- Switch Tab Mobile -->
+                    <div class="flex md:hidden bg-stone-100 p-1 rounded-xl gap-0.5">
+                        <button id="tabBtnCatalogoMobile" onclick="switchTab('catalogo')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-sage-900 shadow-sm">Catalogo</button>
+                        <button id="tabBtnAiMobile" onclick="switchTab('ai')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-stone-600">AI Foto</button>
+                        <button id="tabBtnRegoleMobile" onclick="switchTab('regole')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-stone-600">Regole</button>
+                    </div>
+                </div>
+
+                <!-- Barra di Ricerca e Navigazione Desktop -->
+                <div class="flex items-center gap-3 flex-1 md:max-w-xl md:justify-end">
+                    <div class="relative flex-1 max-w-md">
+                        <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            placeholder="Cerca nome comune o scientifico..." 
+                            class="w-full pl-10 pr-4 py-2.5 bg-stone-100/80 hover:bg-stone-100 focus:bg-white border border-transparent focus:border-emerald-500/40 rounded-xl text-sm text-stone-800 placeholder-stone-400 outline-none transition-all focus:ring-4 focus:ring-emerald-500/10"
+                        >
+                        <button id="clearSearch" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-1" aria-label="Cancella ricerca">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Tab Desktop -->
+                    <nav class="hidden md:flex bg-stone-100 p-1 rounded-xl shrink-0">
+                        <button id="tabBtnCatalogo" onclick="switchTab('catalogo')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-sage-900 shadow-sm">Catalogo</button>
+                        <button id="tabBtnAi" onclick="switchTab('ai')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all text-stone-600 hover:text-stone-900 flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            Identifica AI
+                        </button>
+                        <button id="tabBtnRegole" onclick="switchTab('regole')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all text-stone-600 hover:text-stone-900">Regole d'Oro</button>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner Disclaimer Sicurezza -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 w-full">
+        <div class="bg-amber-50/90 border border-amber-200/80 rounded-2xl p-4 flex items-start sm:items-center gap-3.5 shadow-sm">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            <div class="text-xs sm:text-sm text-amber-900 leading-relaxed">
+                <strong class="font-semibold">Avviso educativo fondamentale:</strong> MicoPratico ha scopo esclusivamente divulgativo e di consultazione. 
+                <span class="underline decoration-amber-400/80 underline-offset-2 font-medium">Non consumare mai funghi selvatici</span> senza il controllo gratuito e certificato di un micologo esperto presso l'<strong>Ispettorato Micologico ASL</strong> della tua zona.
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenuto Principale -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+
+        <!-- SEZIONE 1: CATALOGO -->
+        <section id="sectionCatalogo" class="fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+                    <button data-filter="Tutti" class="filter-btn active px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-sage-800 text-white shadow-sm">
+                        Tutti
+                    </button>
+                    <button data-filter="Commestibili" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-50">
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span>Commestibili
+                    </button>
+                    <button data-filter="Velenosi" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-white text-rose-700 border border-rose-200 hover:bg-rose-50">
+                        <span class="inline-block w-2 h-2 rounded-full bg-rose-600 mr-1.5"></span>Velenosi / Mortali
+                    </button>
+                    <button data-filter="Psicoattivi" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50">
+                        <span class="inline-block w-2 h-2 rounded-full bg-indigo-500 mr-1.5"></span>Psicoattivi
+                    </button>
+                </div>
+                <p id="resultsCount" class="text-sm text-stone-500 font-medium shrink-0">
+                    Visualizzazione di 15 specie
+                </p>
+            </div>
+
+            <div id="mushroomGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+            <div id="emptyState" class="hidden text-center py-20 bg-white rounded-3xl border border-stone-200/70">
+                <div class="w-16 h-16 bg-stone-100 rounded-full flex items-center justify-center mx-auto mb-4 text-stone-400">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+                <h3 class="text-lg font-semibold text-stone-800">Nessuna specie trovata</h3>
+                <p class="text-sm text-stone-500 mt-1 max-w-sm mx-auto">Prova a modificare i termini di ricerca o a selezionare un'altra categoria di filtro.</p>
+                <button onclick="resetFilters()" class="mt-5 px-5 py-2.5 bg-sage-800 text-white rounded-xl text-sm font-medium hover:bg-sage-900 transition-colors">Mostra tutte le specie</button>
+            </div>
+        </section>
+
+        <!-- SEZIONE 1.5: IDENTIFICA CON AI -->
+        <section id="sectionAi" class="hidden fade-in">
+            <div class="max-w-3xl mx-auto space-y-6">
+                <div class="text-center">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        Riconoscimento Fotografico AI
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-sage-900 font-serif">Identifica un fungo da foto</h2>
+                    <p class="text-stone-600 mt-3 text-sm sm:text-base max-w-xl mx-auto">Scatta o carica una foto dallo smartphone, comprimi automaticamente l'immagine e avvia l'analisi AI o salvala nelle schede.</p>
+                </div>
+
+                <!-- Gestione Pulita API Key (salvata in localStorage) -->
+                <div class="bg-white rounded-3xl border border-stone-200/80 shadow-sm p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span id="apiStatusDot" class="w-2.5 h-2.5 rounded-full bg-stone-400"></span>
+                            <div>
+                                <h3 class="text-sm font-bold text-stone-900">Chiave Gemini API</h3>
+                                <p id="apiStatusText" class="text-xs text-stone-500">Modalità demo attiva (nessuna chiave salvata)</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="toggleApiKeyDrawer()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors">
+                            Configura API Key
+                        </button>
+                    </div>
+
+                    <div id="apiKeyDrawer" class="hidden pt-3 border-t border-stone-100 space-y-3">
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input id="geminiApiKeyInput" type="password" autocomplete="off" placeholder="AIzaSy..." class="flex-1 px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-sm text-stone-800 outline-none focus:border-emerald-500 focus:bg-white">
+                            <button type="button" onclick="toggleApiKeyVisibility()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700">Mostra</button>
+                            <button type="button" onclick="saveApiKey()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-sage-800 hover:bg-sage-900 text-white">Salva</button>
+                            <button type="button" onclick="clearApiKey()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">Rimuovi</button>
+                        </div>
+                        <p class="text-[11px] text-stone-500 leading-relaxed">La chiave resta solo nel tuo browser (<code class="bg-stone-100 px-1 py-0.5 rounded">localStorage</code>) e viene usata unicamente per chiamare <code class="bg-stone-100 px-1 py-0.5 rounded">gemini-2.5-flash</code>.</p>
+                    </div>
+                </div>
+
+                <!-- Box Upload Reale Smartphone (Fotocamera + Galleria + Compressione) -->
+                <div class="bg-white rounded-3xl border border-stone-200/80 shadow-sm p-6 sm:p-8">
+                    <input id="aiCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleAiPhotoUpload(event)">
+                    <input id="aiGalleryInput" type="file" accept="image/*" class="hidden" onchange="handleAiPhotoUpload(event)">
+
+                    <div id="dropZone" class="flex flex-col items-center justify-center w-full min-h-[230px] border-2 border-dashed border-stone-300 rounded-2xl bg-stone-50/70 p-6 text-center relative overflow-hidden">
+                        <div id="uploadPlaceholder" class="flex flex-col items-center">
+                            <div class="w-16 h-16 rounded-2xl bg-white shadow-sm border border-stone-200 flex items-center justify-center text-emerald-700 mb-4">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            </div>
+                            <p class="font-semibold text-stone-800 text-base">Aggiungi una foto reale del fungo</p>
+                            <p class="text-xs text-stone-500 mt-1 mb-4">Ottimizzazione automatica fino a 1280px per caricamenti rapidi su rete mobile</p>
+                            <div class="flex flex-wrap justify-center gap-2.5">
+                                <button type="button" onclick="document.getElementById('aiCameraInput').click()" class="px-4 py-2.5 bg-sage-800 hover:bg-sage-900 text-white text-xs font-semibold rounded-xl transition-colors">
+                                    📷 Scatta foto
+                                </button>
+                                <button type="button" onclick="document.getElementById('aiGalleryInput').click()" class="px-4 py-2.5 bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 text-xs font-semibold rounded-xl transition-colors">
+                                    🖼️ Scegli da galleria
+                                </button>
+                            </div>
+                        </div>
+
+                        <img id="aiPreviewImg" class="hidden max-h-72 rounded-xl object-contain shadow-sm" alt="Anteprima foto fungo">
+                        <p id="aiPhotoMeta" class="hidden text-[11px] text-stone-500 mt-3 font-medium"></p>
+                    </div>
+
+                    <!-- Collegamento opzionale della foto a una specie del catalogo -->
+                    <div id="attachSpeciesBox" class="hidden mt-5 p-4 bg-stone-50 rounded-2xl border border-stone-200/80 flex flex-col sm:flex-row sm:items-center gap-3">
+                        <div class="flex-1">
+                            <label for="attachSpeciesSelect" class="block text-xs font-bold text-stone-700 mb-1">Salva questa foto nella scheda di una specie (locale)</label>
+                            <select id="attachSpeciesSelect" class="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-xs text-stone-800 outline-none focus:border-emerald-500"></select>
+                        </div>
+                        <button type="button" onclick="savePhotoToSpecies()" class="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-xl transition-colors shrink-0">
+                            Salva nella scheda
+                        </button>
+                    </div>
+
+                    <div class="mt-6 flex flex-col sm:flex-row gap-3">
+                        <button id="analyzeBtn" onclick="runAiAnalysis()" disabled class="flex-1 px-6 py-3.5 bg-sage-800 hover:bg-sage-900 disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl text-sm transition-all shadow-sm flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            Analizza foto con AI
+                        </button>
+                        <button onclick="resetAiTool()" class="px-5 py-3.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold rounded-xl text-sm transition-colors">
+                            Rimuovi
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stato Caricamento -->
+                <div id="aiLoading" class="hidden bg-white rounded-3xl border border-stone-200/80 p-8 text-center shadow-sm">
+                    <div class="w-12 h-12 border-4 border-emerald-200 border-t-emerald-700 rounded-full animate-spin mx-auto mb-4"></div>
+                    <h3 class="font-bold text-stone-800">Analisi morfologica in corso...</h3>
+                    <p class="text-xs text-stone-500 mt-1">Confronto di forma, colore del cappello e struttura dell'imenoforo</p>
+                </div>
+
+                <!-- Risultato AI -->
+                <div id="aiResult" class="hidden bg-white rounded-3xl border border-stone-200/80 p-6 sm:p-8 shadow-sm fade-in"></div>
+            </div>
+        </section>
+
+        <!-- SEZIONE 2: REGOLE D'ORO -->
+        <section id="sectionRegole" class="hidden fade-in">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-10">
+                    <span class="inline-block px-3 py-1 bg-sage-100 text-sage-800 rounded-full text-xs font-bold uppercase tracking-wider mb-3">Guida Pratica di Sicurezza</span>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-sage-900 font-serif">Le Regole d'Oro del Cercatore</h2>
+                    <p class="text-stone-600 mt-3 text-base sm:text-lg max-w-2xl mx-auto">Raccogliere funghi è un'arte che richiede rispetto per la natura e massima prudenza. Segui sempre questi principi fondamentali.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                    <div class="bg-white p-6 rounded-3xl border border-stone-200/80 shadow-sm flex gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 font-bold text-xl">1</div>
+                        <div>
+                            <h3 class="font-bold text-stone-900 text-lg mb-1.5">Sfatare i falsi miti</h3>
+                            <p class="text-sm text-stone-600 leading-relaxed">L'aglio che annerisce, l'argento, le lumache che mangiano il fungo o l'ebollizione prolungata <strong>non</strong> sono metodi affidabili per distinguere i funghi velenosi da quelli commestibili. Le tossine più letali resistono anche a oltre 100°C.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl border border-stone-200/80 shadow-sm flex gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 font-bold text-xl">2</div>
+                        <div>
+                            <h3 class="font-bold text-stone-900 text-lg mb-1.5">Raccogli esemplari interi e sani</h3>
+                            <p class="text-sm text-stone-600 leading-relaxed">Per un riconoscimento sicuro (specie da parte del micologo), estrai il fungo ruotandolo delicatamente alla base senza recidere il gambo: la presenza di <strong>volva</strong> o bulbo è spesso decisiva per identificare specie mortali.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl border border-stone-200/80 shadow-sm flex gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 font-bold text-xl">3</div>
+                        <div>
+                            <h3 class="font-bold text-stone-900 text-lg mb-1.5">Solo cestini di vimini</h3>
+                            <p class="text-sm text-stone-600 leading-relaxed">Non usare mai sacchetti di plastica: soffocano i funghi accelerandone la fermentazione (rendendo tossici anche i commestibili) e impediscono la dispersione delle spore nel sottobosco.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl border border-stone-200/80 shadow-sm flex gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 font-bold text-xl">4</div>
+                        <div>
+                            <h3 class="font-bold text-stone-900 text-lg mb-1.5">Rispetta l'ecosistema</h3>
+                            <p class="text-sm text-stone-600 leading-relaxed">Non calpestare né distruggere i funghi che non conosci o quelli velenosi: svolgono un ruolo ecologico insostituibile per la salute del bosco e la simbiosi con gli alberi. Lascia sempre intatti gli esemplari troppo giovani o vecchi.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl border border-stone-200/80 shadow-sm flex gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center shrink-0 font-bold text-xl">5</div>
+                        <div>
+                            <h3 class="font-bold text-stone-900 text-lg mb-1.5">In caso di dubbio, non mangiare</h3>
+                            <p class="text-sm text-stone-600 leading-relaxed">Non basarti mai solo su app di riconoscimento fotografico automatico o su foto trovate online. Se anche un solo dettaglio non ti convince, porta tutto il raccolto all'Ispettorato Micologico dell'ASL.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl border border-stone-200/80 shadow-sm flex gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center shrink-0 font-bold text-xl">6</div>
+                        <div>
+                            <h3 class="font-bold text-stone-900 text-lg mb-1.5">Emergenza intossicazione</h3>
+                            <p class="text-sm text-stone-600 leading-relaxed">In caso di nausea, vomito, diarrea o malessere dopo aver consumato funghi, <strong>chiama subito il 112</strong> o il Centro Antiveleni e recati al Pronto Soccorso portando con te eventuali scarti crudi o cotti dei funghi consumati.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-sage-800 text-white rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md">
+                    <div>
+                        <h3 class="text-xl font-bold mb-2">Controllo gratuito Ispettorato Micologico</h3>
+                        <p class="text-sage-100 text-sm leading-relaxed max-w-xl">In Italia, il servizio pubblico degli Ispettorati Micologici delle ASL effettua controlli gratuiti sui funghi raccolti da privati cittadini per garantirne la commestibilità.</p>
+                    </div>
+                    <button onclick="switchTab('catalogo')" class="px-6 py-3 bg-white text-sage-900 font-semibold rounded-xl text-sm hover:bg-sage-50 transition-colors shrink-0">
+                        Torna al Catalogo
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-stone-200/80 py-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-sage-900">MicoPratico</span>
+                <span>•</span>
+                <span>Guida micologica educativa e interattiva</span>
+            </div>
+            <p class="text-center sm:text-right">Le informazioni riportate sono a scopo puramente illustrativo ed educativo. Non sostituiscono mai il parere di un micologo certificato.</p>
+        </div>
+    </footer>
+
+    <!-- MODALE DETTAGLIO FUNGO -->
+    <div id="mushroomModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-stone-900/60 backdrop-blur-sm" onclick="closeModalOnBackdrop(event)">
+        <div class="bg-white rounded-3xl w-full max-w-3xl max-h-[92vh] overflow-y-auto shadow-2xl modal-enter relative">
+            <button onclick="closeModal()" class="sticky top-4 float-right mr-4 mt-4 z-10 w-10 h-10 rounded-full bg-white/90 hover:bg-stone-100 border border-stone-200 text-stone-600 flex items-center justify-center transition-colors shadow-sm" aria-label="Chiudi dettaglio">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+            <div id="modalContent" class="p-6 sm:p-8"></div>
+        </div>
+    </div>
+
+    <!-- Toast notifica -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-sage-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-lg fade-in"></div>
+
+    <script>
+        const API_KEY_STORAGE = 'micopratico_gemini_api_key_v1';
+        const CUSTOM_PHOTOS_STORAGE = 'micopratico_custom_photos_v1';
+
+        const mushrooms = [
+            {
+                id: 1,
+                nomeComune: "Porcino",
+                nomeScientifico: "Boletus edulis",
+                immagine: "https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_edulis_EtgHolmstad_01.jpg?width=640",
+                categoria: "Commestibili",
+                badge: "Commestibile",
+                stagione: "Estate – Autunno",
+                descrizioneBreve: "Il re dei boschi, celebre per la carne soda, bianca e l'aroma inconfondibile di nocciola.",
+                svgColors: { cap: "#8B5A2B", capShade: "#6E431E", stem: "#EDE2D0", spots: null, gills: "#E5D38A" },
+                morfologia: {
+                    cappello: "Emisferico poi convesso, fino a 25 cm. Color nocciola-bruno, liscio e leggermente viscido con tempo umido.",
+                    lamellePori: "Spugna (tubuli e pori) bianca negli esemplari giovani, poi gialla e infine verde oliva a maturità.",
+                    gambo: "Robusto, panciuto nei giovani poi cilindrico, biancastro con un fine reticolo bianco nella parte alta.",
+                    carneOdore: "Bianca, soda, immutabile al taglio. Sapore dolce e odore grato, fungino."
+                },
+                habitat: "Boschi di latifoglie (faggi, querce, castagni) e conifere (abete rosso) in aree fresche e ben drenate.",
+                sosia: "Tylopilus felleus (Porcino di fiele, molto amaro ma non velenoso) e Boletus satanas (velenoso, ha pori rossi e gambo con reticolo rosso).",
+                note: "Uno dei funghi più apprezzati in cucina. Ottimo crudo da giovane, trifolato, alla griglia o essiccato per esaltarne il profumo."
+            },
+            {
+                id: 2,
+                nomeComune: "Finferlo (Gallinaccio)",
+                nomeScientifico: "Cantharellus cibarius",
+                immagine: "https://commons.wikimedia.org/wiki/Special:FilePath/Cantharellus_cibarius_01.jpg?width=640",
+                categoria: "Commestibili",
+                badge: "Commestibile",
+                stagione: "Giugno – Novembre",
+                descrizioneBreve: "Inconfondibile fungo giallo oro a forma di imbuto dal delicato profumo fruttato di albicocca.",
+                svgColors: { cap: "#EAB308", capShade: "#CA8A04", stem: "#FDE047", spots: null, gills: "#D97706" },
+                morfologia: {
+                    cappello: "Irregolarmente imbutiforme con margine ondulato, di colore giallo uovo intenso.",
+                    lamellePori: "Pseudolamelle (pieghe spesse e forcate) decorrenti lungo il gambo, dello stesso colore del cappello.",
+                    gambo: "Pieno, sodo, rastremato verso il basso e concolore al cappello.",
+                    carneOdore: "Bianco-giallastra, soda e leggermente fibrosa. Odore caratteristico e gradevole di albicocca."
+                },
+                habitat: "Cresce in gruppi numerosi in boschi di castagno, quercia, faggio e conifere, spesso tra il muschio.",
+                sosia: "Attenzione a Omphalotus olearius (Fungo dell'olivo, velenoso): ha vere lamelle fitte, colore più aranciato e cresce a cespi su legno.",
+                note: "Ottimo commestibile, raramente attaccato da larve. Ideale per risotti, sughi e preparazioni in padella."
+            },
+            {
+                id: 3,
+                nomeComune: "Ovolo buono",
+                nomeScientifico: "Amanita caesarea",
+                immagine: "https://commons.wikimedia.org/wiki/Special:FilePath/Amanita_caesarea_01.jpg?width=640",
+                categoria: "Commestibili",
+                badge: "Commestibile",
+                stagione: "Agosto – Ottobre",
+                descrizioneBreve: "Considerato fin dall'antica Roma il fungo più pregiato, caratterizzato da un brillante cappello arancione.",
+                svgColors: { cap: "#EA580C", capShade: "#C2410C", stem: "#FEF08A", spots: null, gills: "#FACC15" },
+                morfologia: {
+                    cappello: "Da ovolo bianco chiuso a cappello convesso rosso-arancio vivo, liscio e con margine striato.",
+                    lamellePori: "Fitte, libere e di un netto colore giallo oro.",
+                    gambo: "Giallo dorato con anello giallo ampio e striato; base avvolta da una spessa volva bianca a sacco.",
+                    carneOdore: "Bianca (gialla subito sotto la cuticola), tenera. Odore e sapore delicati e dolci."
+                },
+                habitat: "Boschi caldi e soleggiati di querce e castagni, in terreni silicei.",
+                sosia: "Rischio fatale con Amanita muscaria (gambo e lamelle bianchi, cappello rosso con fiocchi bianchi) e allo stadio di ovolo con Amanita phalloides (mortale).",
+                note: "Eccellente anche consumato crudo in insalata. La legge italiana vieta la raccolta allo stadio di 'ovolo chiuso' per evitarne la confusione con le amanite mortali."
+            },
+            {
+                id: 4,
+                nomeComune: "Mazza di tamburo",
+                nomeScientifico: "Macrolepiota procera",
+                immagine: "https://commons.wikimedia.org/wiki/Special:FilePath/Macrolepiota_procera_01.jpg?width=640",
+                categoria: "Commestibili",
+                badge: "Commestibile",
+                stagione: "Estate – Autunno",
+                descrizioneBreve: "Fungo elegante e slanciato dal grande cappello squamoso che ricorda un parasole aperto.",
+                svgColors: { cap: "#D6C4A8", capShade: "#9C7E54", stem: "#C4B199", spots: "#6B4F35", gills: "#F5F5F4" },
+                morfologia: {
+                    cappello: "Molto grande (fino a 30 cm), bruno chiaro coperto da squame scure concentriche e umbone centrale.",
+                    lamellePori: "Fitte, libere e bianche.",
+                    gambo: "Alto e slanciato (fino a 35 cm), fibroso, 'tigrato' con zebrature brune e anello doppio mobile (scorrevole).",
+                    carneOdore: "Bianca e soffice nel cappello (legnosa nel gambo). Odore e sapore gradevoli di nocciola."
+                },
+                habitat: "Radure boschive, prati magri e margini dei sentieri sia in latifoglie che conifere.",
+                sosia: "Attenzione alle piccole Lepiote mortali (es. Lepiota brunneoincarnata): non raccogliere mai esemplari con cappello inferiore ai 10 cm di diametro.",
+                note: "Si consuma solo il cappello, eccellente impanato e fritto o alla piastra. Il gambo fibroso viene scartato."
+            },
+            {
+                id: 5,
+                nomeComune: "Prataiolo campestre",
+                nomeScientifico: "Agaricus campestris",
+                immagine: "https://commons.wikimedia.org/wiki/Special:FilePath/Agaricus_campestris_01.jpg?width=640",
+                categoria: "Commestibili",
+                badge: "Commestibile",
+                stagione: "Primavera – Autunno",
+                descrizioneBreve: "Il classico fungo dei prati erbosi, stretto parente dello champignon coltivato.",
+                svgColors: { cap: "#F5F5F4", capShade: "#D6D3D1", stem: "#E7E5E4", spots: null, gills: "#BE6B7D" },
+                morfologia: {
+                    cappello: "Da emisferico a convesso (5–10 cm), bianco sericeo, talvolta con leggere squamature ocra.",
+                    lamellePori: "Fitte e libere: inizialmente rosa acceso, poi bruno-cioccolato scuro a maturità.",
+                    gambo: "Corto, cilindrico e bianco, con un anello sottile e membranoso spesso fugace.",
+                    carneOdore: "Bianca, leggermente rosata al taglio. Odore fungino molto gradevole."
+                },
+                habitat: "Prati, pascoli fertilizzati e giardini erbosi dopo le piogge.",
+                sosia: "Rischio con Agaricus xanthodermus (velenoso: ingiallisce vistosamente alla base del gambo e odora di inchiostro/fenolo) e Amanita verna/virosa (mortali, ma hanno lamelle sempre bianche).",
+                note: "Ottimo fungo commestibile. Controllare sempre che le lamelle siano rosa o brune e che non vi sia ingiallimento né odore chimico."
+            },
+            {
+                id: 6,
+                nomeComune: "Tignosa verdognola",
+                nomeScientifico: "Amanita phalloides",
+                immagine: "https://commons.wikimedia.org/wiki/Special:FilePath/Amanita_phalloides_1.JPG?width=640",
+                categoria: "Velenosi",
+                badge: "Mortale",
+                stagione: "Estate – Autunno",
+                descrizioneBreve: "Il fungo più letale in assoluto in Europa: responsabile della maggior parte degli avvelenamenti mortali.",
+                svgColors: { cap: "#657B48", capShade: "#465730", stem: "#F3F4F6", spots: null, gills: "#FFFFFF" },
+                morfologia: {
+                    cappello: "Da 5 a 15 cm, color verde-oliva, giallastro o bruno-verdognolo con fibrille innate radiali.",
+                    lamellePori: "Fitte, libere e sempre di colore bianco puro.",
+                    gambo: "Slanciato, bianco-verdognolo marezzato, dotato di anello membranoso a gonnellino e volva bianca a sacco alla base.",
+                    carneOdore: "Bianca, immutabile. Odore leggero e sgradevole di miele appassito negli adulti."
+                },
+                habitat: "Molto comune nei boschi di latifoglie (soprattutto querce e castagni), più rara sotto conifere.",
+                sosia: "Può essere confusa con Russula virescens (che però non ha né anello né volva), Prataioli o l'Ovolo buono allo stadio chiuso.",
+                note: "Contiene amatossine termostabili. I sintomi (vomito e diarrea violenti) compaiono solo dopo 6–24 ore dall'ingestione, causando gravissima insufficienza epatica."
+            },
+            {
+                id: 7,
+                nomeComune: "Ovolo malefico",
+                nomeScientifico: "Amanita muscaria",
+                immagine: "https://commons.wikimedia.org/wiki/Special:FilePath/Amanita_muscaria_3_vliegenzwammen_op_rij.jpg?width=640",
+                categoria: "Velenosi",
+                badge: "Velenoso",
+                stagione: "Fine Estate – Autunno",
+                descrizioneBreve: "Il celebre fungo rosso a pallini bianchi delle fiabe. Tossico e con forti effetti neurotossici/allucinogeni.",
+                svgColors: { cap: "#DC2626", capShade: "#991B1B", stem: "#F9FAFB", spots: "#FFFFFF", gills: "#FFFFFF" },
+                morfologia: {
+                    cappello: "Grande (fino a 20 cm), rosso vermiglio brillante cosparso di verruche bianche fioccose (residui del velo).",
+                    lamellePori: "Fitte, libere e bianco candido.",
+                    gambo: "Bianco, robusto, con anello bianco pendulo e base bulbosa circondata da verruche concentriche.",
+                    carneOdore: "Bianca (giallo-arancio subito sotto la cuticola rossa). Odore quasi nullo."
+                },
+                habitat: "Boschi di betulle, conifere (abete rosso) e castagni, molto diffuso in montagna.",
+                sosia: "Amanita caesarea (Ovolo buono), che ha però lamelle, gambo e anello gialli e cappello arancione privo di verruche.",
+                note: "Contiene acido ibotenico e muscimolo. Provoca sindrome panterinica: disturbi gastrointestinali seguiti da stato confusionale, delirio, allucinazioni e convulsioni."
+            },
+            {
+                id: 8,
+                nomeComune: "Cortinario specioso",
+                nomeScientifico: "Cortinarius rubellus",
+                immagine: "https://commons.wikimedia.org/wiki/Special:FilePath/Cortinarius_rubellus_01.jpg?width=640",
+                categoria: "Velenosi",
+                badge: "Mortale",
+                stagione: "Agosto – Ottobre",
+                descrizioneBreve: "Fungo montano di un bel rosso ruggine che nasconde una delle tossine renali più subdole.",
+                svgColors: { cap: "#B45309", capShade: "#78350F", stem: "#D97706", spots: null, gills: "#92400E" },
+                morfologia: {
+                    cappello: "Conico-campanulato con umbone acuto, 3–8 cm, di colore bruno-arancio o rosso ruggine, feltrato.",
+                    lamellePori: "Spaziate, alte, color ruggine-cannella a maturità.",
+                    gambo: "Slanciato, bruno-rossastro con caratteristiche bande gialle a zig-zag (zebrature).",
+                    carneOdore: "Giallastra-rossastra, con debole odore di rapa o ravanello."
+                },
+                habitat: "Boschi umidi di conifere (abete rosso e pino) in alta collina e montagna, spesso nel muschio.",
+                sosia: "Talvolta confuso da cercatori inesperti con finferli o altri funghi bruno-aranciati.",
+                note: "Contiene orellanina, tossina a lunghissima latenza: i sintomi (sete intensa, insufficienza renale acuta) possono comparire anche dopo 3–14 giorni dall'ingestione."
+            },
+            {
+                id: 9,
+                nomeComune: "Entoloma perfido",
+                nomeScientifico: "Entoloma sinuatum",
+                immagine: "https://commons.wikimedia.org/wiki/Special:FilePath/Entoloma_sinuatum_01.jpg?width=640",
+                categoria: "Velenosi",
+                badge: "Velenoso",
+                stagione: "Estate – Autunno",
+                descrizioneBreve: "Responsabile della maggior parte delle intossicazioni gastrointestinali gravi in Italia.",
+                svgColors: { cap: "#D6D3D1", capShade: "#A8A29E", stem: "#F5F5F4", spots: null, gills: "#FBBF24" },
+                morfologia: {
+                    cappello: "Massiccio (fino a 20 cm), con margine sinuoso e lobato, grigio-biancastro o crema-avorio.",
+                    lamellePori: "Smarginate al gambo, inizialmente di un caratteristico giallo-burro, poi rosa salmone.",
+                    gambo: "Robusto, pieno, biancastro e privo di anello e volva.",
+                    carneOdore: "Bianca, soda. Odore tipico e intenso di farina fresca (molto ingannevole)."
+                },
+                habitat: "Boschi di latifoglie (querce, faggi, carpini) in terreni argillosi e calcarei.",
+                sosia: "Spesso confuso con il Prugnolo (Calocybe gambosa) o con il Clitocybe nebularis (Ordinalto).",
+                note: "Causa una sindrome gastrointestinale molto violenta e prolungata con vomito, diarrea e disidratazione già dopo 1–3 ore dal pasto."
+            },
+            {
+                id: 10,
+                nomeComune: "Porcino malefico",
+                nomeScientifico: "Boletus satanas",
+                immagine: "https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_satanas_01.jpg?width=640",
+                categoria: "Velenosi",
+                badge: "Velenoso",
+                stagione: "Estate – Inizio Autunno",
+                descrizioneBreve: "Il più famoso tra i boleti velenosi, riconoscibile per il contrasto tra cappello chiaro e pori rosso sangue.",
+                svgColors: { cap: "#E5E7EB", capShade: "#9CA3AF", stem: "#EF4444", spots: null, gills: "#DC2626" },
+                morfologia: {
+                    cappello: "Grande e massiccio (fino a 25 cm), di colore bianco-grigiastro o gesso, opaco.",
+                    lamellePori: "Tubuli gialli; pori gialli solo da giovanissimo, poi rosso carminio/sangue vivo.",
+                    gambo: "Molto tozzo e obeso, giallo in alto e rosso acceso al centro/base con reticolo rosso.",
+                    carneOdore: "Biancastra, vira leggermente al bluastro al taglio. Negli esemplari adulti odora di cadavere o carne avariata."
+                },
+                habitat: "Boschi caldi di latifoglie (quercia, carpino, faggio) esclusivamente su suoli calcarei.",
+                sosia: "Talvolta scambiato per Boletus erythropus o Boletus luridus (che hanno però cappello scuro).",
+                note: "Veleno gastrointestinale potente, specialmente se consumato crudo o poco cotto. Provoca ore di fortissimi dolori e vomito."
+            },
+            {
+                id: 11,
+                nomeComune: "Falsa spugnola",
+                nomeScientifico: "Gyromitra esculenta",
+                immagine: "https://commons.wikimedia.org/wiki/Special:FilePath/Gyromitra_esculenta_01.jpg?width=640",
+                categoria: "Velenosi",
+                badge: "Mortale",
+                stagione: "Primavera",
+                descrizioneBreve: "Fungo primaverile dall'aspetto cerebriforme, storicamente consumato ma oggi riconosciuto come letale.",
+                svgColors: { cap: "#7C2D12", capShade: "#431407", stem: "#E7E5E4", spots: null, gills: null },
+                morfologia: {
+                    cappello: "Irregolare e convoluto, simile a un cervello, color bruno-rossastro scuro o cioccolato.",
+                    lamellePori: "Superficie liscia o pieghettata senza vere lamelle.",
+                    gambo: "Corto, biancastro-rosato, cavo e rugoso.",
+                    carneOdore: "Ceroso-fragile, brunastra. Odore gradevole e leggermente fruttato."
+                },
+                habitat: "Boschi di conifere (pini e abeti) in terreni sabbiosi, in primavera.",
+                sosia: "Spesso confusa con le Spugnole commestibili (Morchella spp.), che hanno però alveoli regolari a nido d'ape.",
+                note: "Contiene giromitrina (che si trasforma in monometilidrazina nel corpo). Provoca gravi danni a fegato, reni e sistema nervoso centrale."
+            },
+            {
+                id: 12,
+                nomeComune: "Funghetto della libertà",
+                nomeScientifico: "Psilocybe semilanceata",
+                immagine: "https://commons.wikimedia.org/wiki/Special:FilePath/Psilocybe_semilanceata_6514.jpg?width=640",
+                categoria: "Psicoattivi",
+                badge: "Psicoattivo",
+                stagione: "Settembre – Novembre",
+                descrizioneBreve: "La specie psilocibinica spontanea più diffusa in Europa, tipica dei pascoli umidi d'alta quota.",
+                svgColors: { cap: "#A16207", capShade: "#713F12", stem: "#FEF3C7", spots: null, gills: "#451A03" },
+                morfologia: {
+                    cappello: "Piccolo (1–2,5 cm), conico-campanulato con una caratteristica papilla (punta) acuta in cima. Colore da giallo-oliva a bruno.",
+                    lamellePori: "Adnate, inizialmente pallide poi bruno-porpora scuro con filo bianco.",
+                    gambo: "Sottilissimo, lungo (4–10 cm), flessibile, sinuoso e di colore crema.",
+                    carneOdore: "Esile e membranosa. Alla base del gambo può presentare un lieve viraggio bluastro."
+                },
+                habitat: "Prati e pascoli umidi di montagna, spesso vicino a erba alta e terreni concimati da ovini o bovini.",
+                sosia: "Alto rischio di confusione con piccole Galerina (alcune contenenti amatossine mortali) e Conocybe.",
+                note: "Contiene psilocibina e psilocina. In Italia il possesso, la raccolta e la detenzione di funghi contenenti psilocibina sono vietati dalla legge."
+            },
+            {
+                id: 13,
+                nomeComune: "Psilocybe cubensis",
+                nomeScientifico: "Psilocybe cubensis",
+                immagine: "https://commons.wikimedia.org/wiki/Special:FilePath/Psilocybe_cubensis_2.jpg?width=640",
+                categoria: "Psicoattivi",
+                badge: "Psicoattivo",
+                stagione: "Climi tropicali / Tutto l'anno",
+                descrizioneBreve: "Specie di origine tropicale e subtropicale molto studiata in ambito scientifico per le proprietà della psilocibina.",
+                svgColors: { cap: "#D97706", capShade: "#92400E", stem: "#F3F4F6", spots: "#FEF3C7", gills: "#312E81" },
+                morfologia: {
+                    cappello: "Da conico a convesso (2–8 cm), color ambra-dorato al centro e più chiaro ai margini.",
+                    lamellePori: "Fitte, grigio-pallide da giovani poi nero-violacee con la maturazione delle spore.",
+                    gambo: "Biancastro-giallastro con anello membranoso. Presenta un netto e rapido viraggio al blu al tocco.",
+                    carneOdore: "Bianca, vira rapidamente al blu. Odore leggermente farinaceo."
+                },
+                habitat: "Origine spontanea in regioni tropicali e subtropicali (Americhe, Asia), non presente naturalmente nei boschi italiani.",
+                sosia: "Può essere confuso con diverse specie del genere Stropharia o Agrocybe.",
+                note: "Al centro di numerosi studi clinici internazionali. In Italia è una sostanza illegale (Tabella I del D.P.R. 309/90)."
+            },
+            {
+                id: 14,
+                nomeComune: "Amanita pantera",
+                nomeScientifico: "Amanita pantherina",
+                immagine: "https://commons.wikimedia.org/wiki/Special:FilePath/Amanita_pantherina_01.jpg?width=640",
+                categoria: "Psicoattivi",
+                badge: "Psicoattivo / Velenoso",
+                stagione: "Estate – Autunno",
+                descrizioneBreve: "Specie molto pericolosa e tossica, con concentrazioni di composti neurotossici superiori all'Amanita muscaria.",
+                svgColors: { cap: "#78716C", capShade: "#44403C", stem: "#F5F5F4", spots: "#FFFFFF", gills: "#FFFFFF" },
+                morfologia: {
+                    cappello: "Da 5 a 12 cm, bruno-nocciola o grigio-bruno, ricoperto da piccole verruche bianche regolari e margine striato.",
+                    lamellePori: "Fitte, libere e di colore bianco puro.",
+                    gambo: "Bianco, sottile, con anello stretto liscio e base bulbosa con caratteristico 'cercine' a gradino (volva circoncisa).",
+                    carneOdore: "Bianca, immutabile. Odore lieve e non sgradevole."
+                },
+                habitat: "Boschi di latifoglie e conifere su terreni silicei e acidi.",
+                sosia: "Pericolosamente simile a Amanita rubescens (commestibile da cotta, ma la carne vira al rosato/vinoso e l'anello è striato).",
+                note: "Contiene alte dosi di acido ibotenico e muscimolo. L'ingestione provoca sindrome neurotossica grave con coma, delirio e rischio di esito fatale."
+            },
+            {
+                id: 15,
+                nomeComune: "Segale cornuta",
+                nomeScientifico: "Claviceps purpurea",
+                immagine: "https://commons.wikimedia.org/wiki/Special:FilePath/Claviceps_purpurea_01.jpg?width=640",
+                categoria: "Psicoattivi",
+                badge: "Psicoattivo / Tossico",
+                stagione: "Estate (su cereali)",
+                descrizioneBreve: "Fungo parassita dei cereali storicamente celebre per le epidemie di 'fuoco di Sant'Antonio' e la scoperta dell'LSD.",
+                svgColors: { cap: "#312E81", capShade: "#1E1B4B", stem: "#4338CA", spots: null, gills: null },
+                morfologia: {
+                    cappello: "Non è un classico fungo a cappello: forma uno sclerozio allungato e ricurvo (1–4 cm) nero-violaceo simile a un chicco gigante.",
+                    lamellePori: "Assenti.",
+                    gambo: "Assente nello stadio di sclerozio che sporge dalle spighe di segale.",
+                    carneOdore: "Interno bianco-violaceo, duro e coriaceo."
+                },
+                habitat: "Parassita delle spighe di graminacee, in particolare la segale, il grano e l'orzo.",
+                sosia: "Non confondibile con funghi epigei, ma contaminante pericoloso nei raccolti di cereali.",
+                note: "Contiene alcaloidi dell'ergot (tra cui ergotamina). Provoca ergotismo severo e allucinazioni."
+            }
+        ];
+
+        let currentFilter = 'Tutti';
+        let currentSearch = '';
+        let uploadedBase64 = null;
+        let uploadedMime = 'image/jpeg';
+        let customPhotos = loadCustomPhotos();
+
+        function loadCustomPhotos() {
+            try {
+                return JSON.parse(localStorage.getItem(CUSTOM_PHOTOS_STORAGE) || '{}');
+            } catch {
+                return {};
+            }
+        }
+
+        function saveCustomPhotos() {
+            try {
+                localStorage.setItem(CUSTOM_PHOTOS_STORAGE, JSON.stringify(customPhotos));
+            } catch {
+                showToast('Spazio locale pieno: foto usata solo per questa sessione.');
+            }
+        }
+
+        function getMushroomImage(m) {
+            return customPhotos[m.id] || m.immagine;
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => toast.classList.add('hidden'), 2800);
+        }
+
+        // --- GESTIONE PULITA API KEY ---
+        function getSavedApiKey() {
+            try {
+                return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+            } catch {
+                return '';
+            }
+        }
+
+        function refreshApiKeyUI() {
+            const key = getSavedApiKey();
+            const dot = document.getElementById('apiStatusDot');
+            const text = document.getElementById('apiStatusText');
+            const input = document.getElementById('geminiApiKeyInput');
+
+            if (key) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+                text.textContent = `Chiave salvata (${key.slice(0, 6)}...${key.slice(-4)}) • AI reale attiva`;
+                if (!input.value) input.value = key;
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-stone-400';
+                text.textContent = 'Modalità demo attiva (nessuna chiave salvata)';
+            }
+        }
+
+        function toggleApiKeyDrawer() {
+            document.getElementById('apiKeyDrawer').classList.toggle('hidden');
+        }
+
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('geminiApiKeyInput');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function saveApiKey() {
+            const val = document.getElementById('geminiApiKeyInput').value.trim();
+            if (!val) {
+                showToast('Inserisci una chiave API valida.');
+                return;
+            }
+            localStorage.setItem(API_KEY_STORAGE, val);
+            refreshApiKeyUI();
+            document.getElementById('apiKeyDrawer').classList.add('hidden');
+            showToast('Chiave API salvata in locale.');
+        }
+
+        function clearApiKey() {
+            localStorage.removeItem(API_KEY_STORAGE);
+            document.getElementById('geminiApiKeyInput').value = '';
+            refreshApiKeyUI();
+            showToast('Chiave API rimossa.');
+        }
+
+        // --- SVG FALLBACK ---
+        function generateMushroomSVG(colors, isErgot = false) {
+            if (isErgot) {
+                return `
+                <svg viewBox="0 0 120 120" class="w-28 h-28 mx-auto drop-shadow-sm">
+                    <path d="M60 105 V25" stroke="#92400E" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M58 75 C42 65, 36 50, 40 42 C48 45, 58 60, 58 75 Z" fill="#D97706" opacity="0.8"/>
+                    <path d="M62 65 C78 55, 84 40, 80 32 C72 35, 62 50, 62 65 Z" fill="#D97706" opacity="0.8"/>
+                    <path d="M60 58 C38 42, 32 22, 42 12 C52 18, 62 35, 60 58 Z" fill="${colors.cap}"/>
+                    <path d="M62 48 C78 36, 86 24, 82 15 C74 18, 64 32, 62 48 Z" fill="${colors.stem}"/>
+                </svg>`;
+            }
+
+            const spotsSVG = colors.spots ? `
+                <circle cx="42" cy="40" r="4.5" fill="${colors.spots}" opacity="0.9"/>
+                <circle cx="62" cy="32" r="5" fill="${colors.spots}" opacity="0.9"/>
+                <circle cx="78" cy="42" r="4" fill="${colors.spots}" opacity="0.85"/>
+                <circle cx="52" cy="50" r="3.5" fill="${colors.spots}" opacity="0.85"/>
+                <circle cx="70" cy="52" r="3" fill="${colors.spots}" opacity="0.85"/>
+            ` : '';
+
+            return `
+            <svg viewBox="0 0 120 120" class="w-28 h-28 mx-auto drop-shadow-sm transition-transform duration-300 group-hover:scale-105">
+                <ellipse cx="60" cy="102" rx="22" ry="5" fill="#1D291C" opacity="0.08"/>
+                <path d="M48 60 Q47 82 44 100 Q60 105 76 100 Q73 82 72 60 Z" fill="${colors.stem}" stroke="#1F2937" stroke-opacity="0.1" stroke-width="1.5"/>
+                <ellipse cx="60" cy="62" rx="34" ry="8" fill="${colors.gills || '#D6D3D1'}" opacity="0.9"/>
+                <path d="M22 62 C22 25, 98 25, 98 62 Q60 72 22 62 Z" fill="${colors.cap}"/>
+                <path d="M60 29 C82 29, 98 42, 98 62 Q78 66 60 66 Z" fill="${colors.capShade}" opacity="0.35"/>
+                ${spotsSVG}
+            </svg>`;
+        }
+
+        function getBadgeStyle(categoria, badge) {
+            if (categoria === 'Commestibili') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            if (badge === 'Mortale') return 'bg-rose-100 text-rose-800 border-rose-300 font-bold';
+            if (categoria === 'Velenosi') return 'bg-rose-50 text-rose-700 border-rose-200';
+            return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('mushroomGrid');
+            const emptyState = document.getElementById('emptyState');
+            const countEl = document.getElementById('resultsCount');
+
+            const filtered = mushrooms.filter(m => {
+                const matchCat = currentFilter === 'Tutti' || m.categoria === currentFilter;
+                const q = currentSearch.toLowerCase().trim();
+                const matchSearch = !q ||
+                    m.nomeComune.toLowerCase().includes(q) ||
+                    m.nomeScientifico.toLowerCase().includes(q) ||
+                    m.descrizioneBreve.toLowerCase().includes(q);
+                return matchCat && matchSearch;
+            });
+
+            countEl.textContent = `Visualizzazione di ${filtered.length} specie`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(m => {
+                const hasCustom = Boolean(customPhotos[m.id]);
+                const imgSrc = getMushroomImage(m);
+                return `
+                <article 
+                    onclick="openModal(${m.id})"
+                    class="group bg-white rounded-3xl border border-stone-200/80 overflow-hidden cursor-pointer card-hover flex flex-col justify-between"
+                >
+                    <div class="bg-stone-100 h-52 relative border-b border-stone-100 overflow-hidden">
+                        <div class="absolute top-3.5 left-3.5 z-10 flex gap-1.5">
+                            ${hasCustom ? '<span class="text-[11px] px-2.5 py-1 rounded-full bg-sage-900/85 text-white font-semibold backdrop-blur-sm">Foto tua</span>' : ''}
+                        </div>
+                        <span class="absolute top-3.5 right-3.5 z-10 text-xs px-2.5 py-1 rounded-full border shadow-sm backdrop-blur-sm bg-white/90 ${getBadgeStyle(m.categoria, m.badge)} font-semibold">
+                            ${m.badge}
+                        </span>
+                        <img 
+                            src="${imgSrc}" 
+                            alt="${m.nomeComune} (${m.nomeScientifico})" 
+                            loading="lazy"
+                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                        >
+                        <div class="hidden w-full h-full flex items-center justify-center bg-stone-50/90 p-4">
+                            ${generateMushroomSVG(m.svgColors, m.id === 15)}
+                        </div>
+                    </div>
+
+                    <div class="p-6 flex flex-col flex-1">
+                        <div class="mb-2">
+                            <h3 class="text-xl font-bold text-stone-900 group-hover:text-sage-800 transition-colors leading-snug">
+                                ${m.nomeComune}
+                            </h3>
+                            <p class="font-serif italic text-stone-500 text-sm mt-0.5">${m.nomeScientifico}</p>
+                        </div>
+
+                        <p class="text-sm text-stone-600 leading-relaxed mb-5 line-clamp-3 flex-1">
+                            ${m.descrizioneBreve}
+                        </p>
+
+                        <div class="flex items-center justify-between pt-4 border-t border-stone-100 text-xs font-medium text-stone-500">
+                            <span class="flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                ${m.stagione}
+                            </span>
+                            <span class="text-sage-800 font-semibold group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
+                                Scheda <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                </article>
+            `;
+            }).join('');
+        }
+
+        function openModal(id) {
+            const m = mushrooms.find(x => x.id === id);
+            if (!m) return;
+
+            const modal = document.getElementById('mushroomModal');
+            const content = document.getElementById('modalContent');
+            const hasCustom = Boolean(customPhotos[m.id]);
+
+            const warningBoxColor = m.categoria === 'Commestibili'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                : (m.categoria === 'Velenosi' ? 'bg-rose-50 border-rose-200 text-rose-900' : 'bg-indigo-50 border-indigo-200 text-indigo-900');
+
+            content.innerHTML = `
+                <div class="flex flex-col sm:flex-row gap-6 items-center sm:items-start mb-8 pb-6 border-b border-stone-100">
+                    <div class="w-40 h-40 rounded-3xl bg-stone-100 border border-stone-200/70 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+                        <img 
+                            src="${getMushroomImage(m)}" 
+                            alt="${m.nomeComune}" 
+                            class="w-full h-full object-cover"
+                            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                        >
+                        <div class="hidden w-full h-full flex items-center justify-center p-2">
+                            ${generateMushroomSVG(m.svgColors, m.id === 15)}
+                        </div>
+                    </div>
+                    <div class="text-center sm:text-left flex-1">
+                        <div class="flex flex-wrap justify-center sm:justify-start items-center gap-2 mb-2">
+                            <span class="text-xs px-3 py-1 rounded-full border ${getBadgeStyle(m.categoria, m.badge)} font-semibold">${m.badge}</span>
+                            <span class="text-xs px-3 py-1 rounded-full bg-stone-100 text-stone-600 font-medium">${m.stagione}</span>
+                        </div>
+                        <h2 class="text-3xl font-bold text-stone-900 leading-tight">${m.nomeComune}</h2>
+                        <p class="font-serif italic text-stone-500 text-lg mt-0.5 mb-3">${m.nomeScientifico}</p>
+                        <p class="text-sm text-stone-600 leading-relaxed mb-4">${m.descrizioneBreve}</p>
+
+                        <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+                            <input id="modalPhotoInput_${m.id}" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleModalPhotoUpload(event, ${m.id})">
+                            <button type="button" onclick="document.getElementById('modalPhotoInput_${m.id}').click()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sage-800 hover:bg-sage-900 text-white transition-colors">
+                                📷 Aggiungi foto dallo smartphone
+                            </button>
+                            ${hasCustom ? `<button type="button" onclick="removeCustomPhoto(${m.id})" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors">Ripristina foto originale</button>` : ''}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-stone-50 p-4 rounded-2xl border border-stone-100">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Cappello</h4>
+                        <p class="text-sm text-stone-700 leading-relaxed">${m.morfologia.cappello}</p>
+                    </div>
+                    <div class="bg-stone-50 p-4 rounded-2xl border border-stone-100">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Lamelle / Pori</h4>
+                        <p class="text-sm text-stone-700 leading-relaxed">${m.morfologia.lamellePori}</p>
+                    </div>
+                    <div class="bg-stone-50 p-4 rounded-2xl border border-stone-100">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Gambo</h4>
+                        <p class="text-sm text-stone-700 leading-relaxed">${m.morfologia.gambo}</p>
+                    </div>
+                    <div class="bg-stone-50 p-4 rounded-2xl border border-stone-100">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Carne e Odore</h4>
+                        <p class="text-sm text-stone-700 leading-relaxed">${m.morfologia.carneOdore}</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="bg-white p-4 rounded-2xl border border-stone-200/80">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Habitat</h4>
+                        <p class="text-sm text-stone-700 leading-relaxed">${m.habitat}</p>
+                    </div>
+                    <div class="bg-amber-50/80 p-4 rounded-2xl border border-amber-200/80">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1">Attenzione ai Sosia</h4>
+                        <p class="text-sm text-amber-900 leading-relaxed">${m.sosia}</p>
+                    </div>
+                    <div class="p-4 rounded-2xl border ${warningBoxColor}">
+                        <h4 class="text-xs font-bold uppercase tracking-wider mb-1 opacity-80">Note e Tossicologia</h4>
+                        <p class="text-sm leading-relaxed">${m.note}</p>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('mushroomModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function closeModalOnBackdrop(event) {
+            if (event.target.id === 'mushroomModal') closeModal();
+        }
+
+        function resetFilters() {
+            currentFilter = 'Tutti';
+            currentSearch = '';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('clearSearch').classList.add('hidden');
+            updateFilterButtons();
+            renderGrid();
+        }
+
+        function updateFilterButtons() {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const isActive = btn.dataset.filter === currentFilter;
+                if (isActive) {
+                    btn.className = 'filter-btn active px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-sage-800 text-white shadow-sm';
+                } else {
+                    const f = btn.dataset.filter;
+                    if (f === 'Commestibili') {
+                        btn.className = 'filter-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-50';
+                    } else if (f === 'Velenosi') {
+                        btn.className = 'filter-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-white text-rose-700 border border-rose-200 hover:bg-rose-50';
+                    } else if (f === 'Psicoattivi') {
+                        btn.className = 'filter-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50';
+                    } else {
+                        btn.className = 'filter-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-white text-stone-700 border border-stone-200 hover:bg-stone-50';
+                    }
+                }
+            });
+        }
+
+        function switchTab(tab) {
+            const catSec = document.getElementById('sectionCatalogo');
+            const aiSec = document.getElementById('sectionAi');
+            const regSec = document.getElementById('sectionRegole');
+
+            const activeClass = ['bg-white', 'text-sage-900', 'shadow-sm'];
+            const inactiveClass = ['text-stone-600'];
+
+            const btns = {
+                catalogo: [document.getElementById('tabBtnCatalogo'), document.getElementById('tabBtnCatalogoMobile')],
+                ai: [document.getElementById('tabBtnAi'), document.getElementById('tabBtnAiMobile')],
+                regole: [document.getElementById('tabBtnRegole'), document.getElementById('tabBtnRegoleMobile')]
+            };
+
+            catSec.classList.toggle('hidden', tab !== 'catalogo');
+            aiSec.classList.toggle('hidden', tab !== 'ai');
+            regSec.classList.toggle('hidden', tab !== 'regole');
+
+            Object.keys(btns).forEach(k => {
+                btns[k].forEach(b => {
+                    if (!b) return;
+                    if (k === tab) {
+                        b.classList.add(...activeClass);
+                        b.classList.remove(...inactiveClass);
+                    } else {
+                        b.classList.remove(...activeClass);
+                        b.classList.add(...inactiveClass);
+                    }
+                });
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- COMPRESSIONE IMMAGINE REALE DA SMARTPHONE ---
+        function compressImageFile(file, maxSide = 1280, quality = 0.82) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Impossibile leggere il file immagine.'));
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Formato immagine non valido.'));
+                    img.onload = () => {
+                        let { width, height } = img;
+                        if (width > maxSide || height > maxSide) {
+                            if (width > height) {
+                                height = Math.round((height * maxSide) / width);
+                                width = maxSide;
+                            } else {
+                                width = Math.round((width * maxSide) / height);
+                                height = maxSide;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        resolve({
+                            dataUrl,
+                            base64: dataUrl.split(',')[1],
+                            mime: 'image/jpeg',
+                            width,
+                            height,
+                            originalKb: Math.round(file.size / 1024),
+                            compressedKb: Math.round((dataUrl.length * 3) / 4 / 1024)
+                        });
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleAiPhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            try {
+                const info = await compressImageFile(file);
+                uploadedMime = info.mime;
+                uploadedBase64 = info.base64;
+
+                const preview = document.getElementById('aiPreviewImg');
+                const placeholder = document.getElementById('uploadPlaceholder');
+                const meta = document.getElementById('aiPhotoMeta');
+
+                preview.src = info.dataUrl;
+                preview.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+
+                meta.textContent = `${info.width}×${info.height}px • ${info.compressedKb} KB (originale: ${info.originalKb} KB)`;
+                meta.classList.remove('hidden');
+
+                document.getElementById('attachSpeciesBox').classList.remove('hidden');
+                document.getElementById('analyzeBtn').disabled = false;
+                document.getElementById('aiResult').classList.add('hidden');
+                showToast('Foto pronta per l\'analisi.');
+            } catch (err) {
+                showToast(err.message);
+            }
+        }
+
+        async function handleModalPhotoUpload(event, mushroomId) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            try {
+                const info = await compressImageFile(file, 900, 0.78);
+                customPhotos[mushroomId] = info.dataUrl;
+                saveCustomPhotos();
+                renderGrid();
+                openModal(mushroomId);
+                showToast('Foto salvata nella scheda.');
+            } catch (err) {
+                showToast(err.message);
+            }
+        }
+
+        function removeCustomPhoto(mushroomId) {
+            delete customPhotos[mushroomId];
+            saveCustomPhotos();
+            renderGrid();
+            openModal(mushroomId);
+            showToast('Foto originale ripristinata.');
+        }
+
+        function savePhotoToSpecies() {
+            const preview = document.getElementById('aiPreviewImg');
+            const select = document.getElementById('attachSpeciesSelect');
+            if (!preview.src || preview.classList.contains('hidden')) return;
+
+            const id = Number(select.value);
+            customPhotos[id] = preview.src;
+            saveCustomPhotos();
+            renderGrid();
+            showToast('Foto collegata alla scheda selezionata.');
+        }
+
+        function resetAiTool() {
+            uploadedBase64 = null;
+            document.getElementById('aiCameraInput').value = '';
+            document.getElementById('aiGalleryInput').value = '';
+            document.getElementById('aiPreviewImg').classList.add('hidden');
+            document.getElementById('aiPhotoMeta').classList.add('hidden');
+            document.getElementById('attachSpeciesBox').classList.add('hidden');
+            document.getElementById('uploadPlaceholder').classList.remove('hidden');
+            document.getElementById('analyzeBtn').disabled = true;
+            document.getElementById('aiResult').classList.add('hidden');
+            document.getElementById('aiLoading').classList.add('hidden');
+        }
+
+        async function runAiAnalysis() {
+            if (!uploadedBase64) return;
+
+            const loading = document.getElementById('aiLoading');
+            const resultBox = document.getElementById('aiResult');
+            const apiKey = getSavedApiKey() || document.getElementById('geminiApiKeyInput').value.trim();
+
+            loading.classList.remove('hidden');
+            resultBox.classList.add('hidden');
+
+            try {
+                if (apiKey) {
+                    const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+                    const prompt = "Sei un assistente micologico prudente ed educativo. Analizza questa foto di un fungo e rispondi in italiano in modo chiaro e strutturato: 1. Possibile specie (nome comune e scientifico) e grado di confidenza indicativo. 2. Classificazione probabile (Commestibile / Velenoso / Mortale / Psicoattivo / Incerto). 3. Caratteristiche osservabili nella foto (cappello, colore, forma, lamelle/pori, gambo). 4. Possibili sosia pericolosi. Ricorda sempre all'utente di NON consumare il fungo senza il controllo dell'Ispettorato Micologico ASL.";
+
+                    const response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{
+                                parts: [
+                                    { text: prompt },
+                                    { inline_data: { mime_type: uploadedMime, data: uploadedBase64 } }
+                                ]
+                            }]
+                        })
+                    });
+
+                    if (!response.ok) throw new Error('Errore API Gemini. Controlla la chiave salvata.');
+                    const data = await response.json();
+                    const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Nessuna risposta ricevuta.';
+
+                    resultBox.innerHTML = `
+                        <div class="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
+                            <h3 class="text-lg font-bold text-stone-900">Risultato Analisi AI (Gemini)</h3>
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Live AI</span>
+                        </div>
+                        <div class="text-sm text-stone-700 leading-relaxed whitespace-pre-line mb-5">${aiText}</div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900">
+                            <strong>⚠️ Avvertenza di sicurezza:</strong> Nessuna AI può garantire al 100% l'identificazione di un fungo da una sola fotografia. Per il consumo, rivolgiti sempre all'Ispettorato Micologico ASL.
+                        </div>
+                    `;
+                } else {
+                    await new Promise(r => setTimeout(r, 1100));
+                    const match = mushrooms[Math.floor(Math.random() * mushrooms.length)];
+                    const conf = Math.floor(68 + Math.random() * 24);
+
+                    resultBox.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-3 border-b border-stone-100">
+                            <h3 class="text-lg font-bold text-stone-900">Possibile corrispondenza</h3>
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 font-semibold">Modalità Demo • Configura API Key per AI reale</span>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-5 items-center sm:items-start mb-5">
+                            <img src="${getMushroomImage(match)}" onerror="this.style.display='none'" class="w-28 h-28 rounded-2xl object-cover border border-stone-200 shrink-0" alt="${match.nomeComune}">
+                            <div class="text-center sm:text-left flex-1">
+                                <div class="flex flex-wrap justify-center sm:justify-start items-center gap-2 mb-1">
+                                    <span class="text-xs px-2.5 py-0.5 rounded-full border ${getBadgeStyle(match.categoria, match.badge)} font-semibold">${match.badge}</span>
+                                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Somiglianza simulata: ${conf}%</span>
+                                </div>
+                                <h4 class="text-2xl font-bold text-stone-900">${match.nomeComune}</h4>
+                                <p class="font-serif italic text-stone-500 text-sm mb-2">${match.nomeScientifico}</p>
+                                <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mb-3">${match.descrizioneBreve}</p>
+                                <button onclick="openModal(${match.id})" class="px-4 py-2 bg-sage-800 hover:bg-sage-900 text-white text-xs font-semibold rounded-xl transition-colors">
+                                    Apri scheda completa →
+                                </button>
+                            </div>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900">
+                            <strong>⚠️ Avvertenza di sicurezza:</strong> Per un'identificazione reale salva una Gemini API Key in alto nella sezione AI. Non consumare mai un fungo basandoti solo su un'app o una foto.
+                        </div>
+                    `;
+                }
+                resultBox.classList.remove('hidden');
+            } catch (err) {
+                resultBox.innerHTML = `<div class="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-sm text-rose-800"><strong>Errore:</strong> ${err.message}</div>`;
+                resultBox.classList.remove('hidden');
+            } finally {
+                loading.classList.add('hidden');
+            }
+        }
+
+        function populateSpeciesSelect() {
+            const select = document.getElementById('attachSpeciesSelect');
+            select.innerHTML = mushrooms.map(m =>
+                `<option value="${m.id}">${m.nomeComune} (${m.nomeScientifico})</option>`
+            ).join('');
+        }
+
+        // Event Listeners
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.dataset.filter;
+                updateFilterButtons();
+                renderGrid();
+            });
+        });
+
+        const searchInput = document.getElementById('searchInput');
+        const clearSearch = document.getElementById('clearSearch');
+
+        searchInput.addEventListener('input', (e) => {
+            currentSearch = e.target.value;
+            clearSearch.classList.toggle('hidden', !currentSearch);
+            renderGrid();
+        });
+
+        clearSearch.addEventListener('click', () => {
+            currentSearch = '';
+            searchInput.value = '';
+            clearSearch.classList.add('hidden');
+            renderGrid();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            populateSpeciesSelect();
+            refreshApiKeyUI();
+            renderGrid();
+        });
+    </script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>

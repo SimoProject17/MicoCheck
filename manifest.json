@@ -1,0 +1,25 @@
+{
+  "name": "MicoPratico - Guida micologica interattiva",
+  "short_name": "MicoPratico",
+  "description": "Guida micologica educativa con catalogo specie, regole di sicurezza e riconoscimento AI.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8F9F5",
+  "theme_color": "#2A3B28",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
